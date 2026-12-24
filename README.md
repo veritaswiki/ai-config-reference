@@ -55,6 +55,11 @@ An independent review only catches blind spots when the reviewer starts clean:
 - **Minimal input closure**: Pass only the final candidate artifact or commit, the goal and user acceptance criteria, non-negotiable boundaries, verified source/data facts, and reproducible verification commands with raw evidence paths.
 - **Strict exclusions**: Never pass implementation history, failed attempts, rationalizations, subjective progress summaries, or self-reported `PASS` conclusions. Rewrite any retained fact as checkable material with its source.
 - **Grading contract**: The reviewer reruns discriminating checks against the final state and reports each criterion as `PASS`, `FAIL`, or `NOT RUN` with the exact command, exit code, or evidence path.
+- **Tiered review triggers (L0-L3)**: Scale review cost with blast radius instead of reviewing every trivial diff equally:
+  - **L0** (read-only queries, localized single-file fixes under deterministic tests with no interface/state change): deliver directly on real gate output without a review thread.
+  - **L1** (incremental waves, scaffolding, prototypes, bulk mechanical edits): light-check progress with scripts/raw output, then run one consolidated fresh-eyes review on `<primary-reasoning-model>` at milestone merge or before PR/Ship.
+  - **L2** (state persistence/concurrency, API/protocol changes, full UI flows, spec/instruction sign-off, major `NEEDS_FIX` rework): default two-pass `<primary-reasoning-model>` loop with immediate fresh-eyes review after implementation.
+  - **L3** (core architecture, cross-language protocols, sync/migrations, security boundaries, or non-converging defects): add an independent cross-model final review on `<flagship-review-model>` (`high`/`xhigh`).
 - **Trigger by phase, role, or failure mode (not message count)**: Open a fresh thread via `create_thread` when crossing distinct phases (research -> plan -> implementation -> major `NEEDS_FIX` rework -> new wave/module) or hitting failure modes (context compaction, `invalid_prompt`, dropped constraints, or two consecutive non-converging fix rounds). Do not reset healthy threads at an arbitrary message-count cutoff.
 
 ### 4. Boris Cherny (2026-12) Workflow Adapted to Amp
