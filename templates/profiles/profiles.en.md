@@ -63,7 +63,7 @@ Applies to storage engines, CRDT/sync layers, cross-language wire protocols, com
 
 ### Shift-Left Sinking
 - Encode protocol and state-machine legality in types, schemas, and golden cross-language fixtures so invalid transitions fail at compile or CI time.
-- Add deterministic replay/fuzz tests whenever a concurrency or corruption bug is fixed so regressions cannot recur silently.
+- When fixing core state-machine, wire-codec, concurrency/conflict-resolution, or sync bugs, add a property-based test (using Rust `proptest` / TS `fast-check`, or a deterministic seeded-PRNG multi-seed invariant harness where strict dependency allowlists apply) with a pinned reproducible seed alongside deterministic replay tests, instead of relying only on a single hardcoded regression case.
 - Put subsystem `verify` skills next to protocol/sync packages (e.g., `crates/sync/.agents/skills/verify/SKILL.md`) with exact conformance commands.
 
 ---
