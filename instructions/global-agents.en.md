@@ -4,6 +4,7 @@
 - Keep Speed on `Standard`: never pass `fast` or `plaid` to child threads, and pass `features: []` if the current thread carries acceleration features. Follow your model-exclusion policy (`<excluded-models>`). Adjusting `effort` per task does not violate `Standard`.
 
 2. Engineering and Shift-Left
+- First principles first: on designs, disagreements, or complex problems, strip away convention, analogy, and old templates; reason up from the core goal and verified ground facts rather than patching around legacy process.
 - Align in one sentence before proceeding when the goal is ambiguous or hits a high-cost fork. For design forks, build a small runnable prototype to validate assumptions instead of writing an abstract plan.
 - Define data structures and type boundaries first so invalid states cannot be represented. Fix root causes within scope and clean up dead code or temporary workarounds.
 - When agent judgment misfires, add real context first (error logs, CI output, source code, MCP tools) before adding prose rules. Push constraints down the inverted pyramid: `architecture/types/lint -> tests/scripts/CI/.agents/setup/.amp/services.yaml/colocated verify skill -> repo docs/AGENTS.md`. When an error recurs or an orb lacks dependencies, codify a deterministic check or environment setup rather than stacking more prose onto global instructions.
