@@ -1,0 +1,25 @@
+# Model Pins Example (Reference Template)
+#
+# Do not guess model IDs or effort levels from memory.
+# Before pinning or delegating, run `list_models` in Amp and copy exact
+# provider/model IDs plus supported `effort` values from the live catalog.
+#
+# Policy defaults:
+# - Speed: Standard (do not pass `fast` or `plaid`; clear inherited speed features with `features: []`)
+# - Exclusions: Exclude models disallowed by your personal or organizational policy (<excluded-models>)
+
+# Tier 1: Mechanical checks, log triage, and UI patrol (fast, low-cost model)
+# Note: Deterministic checks should be scripts first, not LLM turns.
+tier.fast = <fast-model-id>
+
+# Tier 2: Primary implementation, codebase research, and routine review
+tier.primary = <primary-reasoning-model-id>
+
+# Tier 3: Core architecture, cross-language protocols, and cross-model final review
+tier.flagship = <flagship-review-model-id>
+
+# Optional: Dedicated model-routing skill name in your Amp account
+routing.skill = <model-routing-skill>
+
+# Optional: Policy-excluded models (comma-separated, never hardcoded in public templates)
+policy.excluded_models = <excluded-models>

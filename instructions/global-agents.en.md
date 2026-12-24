@@ -1,0 +1,20 @@
+1. Safety and Model Channels
+- Proceed directly with reversible local edits, commits, builds, and tests. Regular pushes to an existing, user-specified feature branch or open PR branch are allowed. Never force-push, push to the default branch, create or merge PRs, deploy/release, delete remote branches, delete non-disposable data, or send external messages without explicit authorization for that specific target. An Amp Ship confirmation covers only its declared target and scope; never extend it to other branches, PRs, deployments, or external messages.
+- Do not modify protected infrastructure or repository configs outside the requested scope (`<protected-paths-or-repos>`). Keep secrets, cookies, and personal data out of commits, logs, screenshots, and restricted model channels (`<restricted-channels>`).
+- Keep Speed on `Standard`: never pass `fast` or `plaid` to child threads, and pass `features: []` if the current thread carries acceleration features. Follow your model-exclusion policy (`<excluded-models>`). Adjusting `effort` per task does not violate `Standard`.
+
+2. Engineering and Shift-Left
+- Align in one sentence before proceeding when the goal is ambiguous or hits a high-cost fork. For design forks, build a small runnable prototype to validate assumptions instead of writing an abstract plan.
+- Define data structures and type boundaries first so invalid states cannot be represented. Fix root causes within scope and clean up dead code or temporary workarounds.
+- When agent judgment misfires, add real context first (error logs, CI output, source code, MCP tools) before adding prose rules. Push constraints down the inverted pyramid: `architecture/types/lint -> tests/scripts/CI/.agents/setup/.amp/services.yaml/colocated verify skill -> repo docs/AGENTS.md`. When an error recurs or an orb lacks dependencies, codify a deterministic check or environment setup rather than stacking more prose onto global instructions.
+
+3. Empirical Gates and Fresh-Eyes Review
+- Base delivery strictly on real execution output against the final code state. Never carry forward test results from earlier commits, and state any unverified items directly. Aggressive goals (including performance or latency targets) must lock invariants and include empirical before/after measurements.
+- Independent review follows the fresh-eyes input contract: pass only the final artifact/commit, goal, boundaries, acceptance criteria, verified facts, and raw evidence locations, never implementation history, rationalizations, or self-reported `PASS` claims. The reviewer must check the final state against the original acceptance criteria and mark every item `PASS`, `FAIL`, or `NOT RUN` with commands, exit codes, or evidence paths; never treat test runs from an older commit, another orb, or the implementing thread as final-state proof.
+- Verify UI changes by starting the service locally in this orb and running real browser interaction checks confirming underlying state updates with no console errors, layout drift, or overflow; do not stop at static `?view=` screenshots.
+- Prior training data goes stale: verify external APIs, SDKs, and configuration schemas against live source code and current documentation rather than guessing from memory.
+
+4. Delegation and Cross-Thread Work
+- Prefer deterministic scripts for repeatable checks. Route child threads and subagents by tier (`fast low-cost -> primary reasoning -> flagship final review`) and verify exact model IDs and legal `effort` levels via `list_models` before delegating; never guess version strings or unsupported effort tiers.
+- `Task` subagents do not inherit this global guidance: pass an explicit policy-compliant `model` and valid `effort`, and include safety boundaries, verification requirements, and model exclusions (`<excluded-models>`) directly in the subagent prompt.
+- Transfer unpushed changes across threads with `download_thread_changes` or `download_thread_file`. Report back to parent threads with conclusions and evidence pointers only; save long logs to files or artifacts and link them.

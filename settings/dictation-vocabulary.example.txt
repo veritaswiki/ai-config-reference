@@ -1,0 +1,42 @@
+# Dictation Vocabulary Example (Amp Voice / Speech-to-Text)
+#
+# Copy the lines you use into your Amp dictation vocabulary settings.
+# Replace placeholder tokens with your own repository, service, and domain names.
+# Keep secrets, internal hostnames, and customer identifiers out of shared repos.
+
+# Amp platform & workflow terms
+Amp
+Puck
+Orb
+AGENTS.md
+Shift-Left
+fresh-eyes
+list_models
+create_thread
+read_thread
+get_thread_status
+send_thread_message
+wait_for_threads
+download_thread_changes
+download_thread_file
+set_schedule
+building-schedules
+verify
+
+# Engineering & review terms
+NEEDS_FIX
+PASS
+FAIL
+NOT RUN
+ablation
+regression
+determinism
+idempotent
+worktree
+monorepo
+
+# Project-specific placeholders (replace locally; do not commit private names)
+<your-org-name>
+<your-primary-repo>
+<your-service-name>
+<your-cli-binary>

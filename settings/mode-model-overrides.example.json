@@ -1,0 +1,34 @@
+{
+  "$comment": "Example role-based model and effort overrides. Always verify exact model IDs and supported effort values via `list_models` before applying.",
+  "speed": "standard",
+  "clearInheritedSpeedFeatures": true,
+  "excludedModels": [
+    "<excluded-models>"
+  ],
+  "roles": {
+    "deterministic_checks": {
+      "strategy": "script_first",
+      "fallbackModel": "<fast-model-id>",
+      "effort": "<supported-low-or-default-effort>",
+      "notes": "Prefer local scripts, linters, and CI checks over LLM turns."
+    },
+    "mechanical_and_ui_patrol": {
+      "model": "<fast-model-id>",
+      "effort": "<supported-low-or-default-effort>",
+      "notes": "Low-cost fast model for scoped mechanical edits and UI walkthroughs."
+    },
+    "primary_implementation": {
+      "model": "<primary-reasoning-model-id>",
+      "effort": "high",
+      "routineEffort": "medium",
+      "highRiskEffort": "xhigh",
+      "notes": "Default workhorse for feature work, codebase research, and routine reviews."
+    },
+    "architecture_and_cross_model_review": {
+      "model": "<flagship-review-model-id>",
+      "effort": "high",
+      "extremeRiskEffort": "xhigh",
+      "notes": "Reserve for cross-boundary architecture, protocol contracts, and independent cross-model final sign-off."
+    }
+  }
+}
