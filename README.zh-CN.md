@@ -89,9 +89,27 @@
 ├── eval/
 │   ├── blind-test-plan.en.md                  # 12 用例最小盲测消融方案（英文）
 │   └── blind-test-plan.zh-CN.md               # 12 用例最小盲测消融方案（中文）
+├── templates/
+│   ├── repo-docs/                             # 中英双语仓库级三件套精简模板（20–50 行）
+│   │   ├── PRODUCT.en.md / PRODUCT.zh-CN.md   # 产品范围、明确非目标与用户不变量
+│   │   ├── DESIGN.en.md / DESIGN.zh-CN.md     # 系统拓扑、类型防错、验证回路与取舍
+│   │   ├── SECURITY.en.md / SECURITY.zh-CN.md # 信任边界、密钥脱敏与 L3 升级条件
+│   │   ├── AGENTS-pointer.en.md / .zh-CN.md   # 贴入根 AGENTS.md 的极简按需指针
+│   │   └── GENERATE-PROMPT.en.md / .zh-CN.md  # 从现有代码反推三件套草稿的标准提示词
+│   └── profiles/
+│       ├── profiles.en.md                     # 通用场景预设档（英文：UI / 引擎 / 设施与 CLI）
+│       └── profiles.zh-CN.md                  # 通用场景预设档（中文：UI / 引擎 / 设施与 CLI）
 └── scripts/
     └── validate.py                            # 确定性校验脚本（长度、反模式、JSON、隐私门禁）
 ```
+
+## 仓库级三件套模板与场景预设档
+
+为了让全局用户指令始终保持精简且与具体业务解耦，建议按以下三步把项目事实沉淀到各仓库本地：
+
+1. **初始化仓库三件套**：从 `templates/repo-docs/` 复制 `PRODUCT.<lang>.md`、`DESIGN.<lang>.md`、`SECURITY.<lang>.md` 到目标仓库的 `docs/` 目录（每份精简在 20–50 行，只保留硬决策与 `[待确认]` 槽位）。若为存量代码仓，直接在执行线程运行 [templates/repo-docs/GENERATE-PROMPT.zh-CN.md](templates/repo-docs/GENERATE-PROMPT.zh-CN.md) 从真实代码反推草稿。
+2. **在根 `AGENTS.md` 写入按需指针**：将 [templates/repo-docs/AGENTS-pointer.zh-CN.md](templates/repo-docs/AGENTS-pointer.zh-CN.md) 贴入仓库根 `AGENTS.md`，只保留按需读取入口与门禁命令，不把三件套正文复制进 `AGENTS.md`。
+3. **按项目形态套用场景预设档**：参照 [templates/profiles/profiles.zh-CN.md](templates/profiles/profiles.zh-CN.md)，根据仓库类型（**Desktop / UI App**、**Core Engine / Protocol / Sync Service**、**Infra / MCP / CLI Tooling**）直接落地对应的三件套侧重点、L0–L3 复核档位、验证回路与 Shift-Left 下沉清单。
 
 ## 一步步接入你自己的 Amp 账户
 

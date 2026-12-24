@@ -89,9 +89,27 @@ An independent review only catches blind spots when the reviewer starts clean:
 ├── eval/
 │   ├── blind-test-plan.en.md                  # 12-case blind A/B ablation plan (English)
 │   └── blind-test-plan.zh-CN.md               # 12-case blind A/B ablation plan (Chinese)
+├── templates/
+│   ├── repo-docs/                             # Bilingual 20-50 line repo spec templates
+│   │   ├── PRODUCT.en.md / PRODUCT.zh-CN.md   # Product scope, non-goals & invariants
+│   │   ├── DESIGN.en.md / DESIGN.zh-CN.md     # Topology, types, verification & tradeoffs
+│   │   ├── SECURITY.en.md / SECURITY.zh-CN.md # Trust boundaries, secrets & L3 triggers
+│   │   ├── AGENTS-pointer.en.md / .zh-CN.md   # Minimal on-demand snippet for root AGENTS.md
+│   │   └── GENERATE-PROMPT.en.md / .zh-CN.md  # Prompt to reverse-engineer drafts from code
+│   └── profiles/
+│       ├── profiles.en.md                     # Scenario profiles (UI / Engine / Infra-CLI)
+│       └── profiles.zh-CN.md                  # Scenario profiles (Simplified Chinese)
 └── scripts/
     └── validate.py                            # Deterministic validator (length, anti-patterns, JSON, privacy gate)
 ```
+
+## Repository-Level Templates & Scenario Profiles
+
+Keep global Amp instructions short and business-agnostic by placing project-specific facts inside each repository:
+
+1. **Bootstrap the repo spec trio**: Copy `PRODUCT.<lang>.md`, `DESIGN.<lang>.md`, and `SECURITY.<lang>.md` from `templates/repo-docs/` into `docs/` (20-50 lines each, decision-dense with `[TBD]` slots). For an existing codebase, run [templates/repo-docs/GENERATE-PROMPT.en.md](templates/repo-docs/GENERATE-PROMPT.en.md) in an execution thread to reverse-engineer grounded drafts from real code.
+2. **Wire an on-demand pointer in root `AGENTS.md`**: Paste [templates/repo-docs/AGENTS-pointer.en.md](templates/repo-docs/AGENTS-pointer.en.md) into the repo root `AGENTS.md` so agents load each spec only when touching relevant surfaces, instead of duplicating spec prose.
+3. **Apply a scenario profile**: Use [templates/profiles/profiles.en.md](templates/profiles/profiles.en.md) to match your repo type (**Desktop / UI App**, **Core Engine / Protocol / Sync Service**, or **Infra / MCP / CLI Tooling**) to concrete L0-L3 review triggers, verification loops, and Shift-Left targets.
 
 ## Adopting This Setup in Your Amp Account
 
