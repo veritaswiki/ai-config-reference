@@ -15,8 +15,9 @@
 - Environment setup: `[TBD: .agents/setup and .amp/services.yaml, or "none"]`
 
 ## Review Tier Overrides (L0-L3)
-- **L0** (direct delivery on green fast check): `[TBD: e.g., docs typos, isolated single-file fixes]`
-- **L1** (consolidated `<primary-reasoning-model>` review at milestone): `[TBD: e.g., scaffolding, mechanical waves]`
-- **L2** (immediate fresh-eyes `<primary-reasoning-model>` review): `[TBD: e.g., state, API, full UI flows]`
-- **L3** (add `<flagship-review-model>` cross-model final review): `[TBD: e.g., schema migrations, auth/security, core protocol]`
+> Topology legend (`P` = `<primary-reasoning-model>`, `F` = `<flagship-review-model>`, distinct from `<fast-model>`):
+- **L0** (`P1` / `F1`, direct delivery on green gate): `[TBD: e.g., docs typos, isolated single-file fixes, simple visual tweaks]`
+- **L1** (`PP` / `FP`, consolidated fresh-eyes review at milestone; routine L1 UI may reuse same-commit real browser evidence or source orb portal): `[TBD: e.g., scaffolding, mechanical waves, exploratory prototypes]`
+- **L2** (`PF` / `FP`, immediate fresh-eyes review; escalate `PP -> PPF` on sprint blockers, `FP -> FPF` on P0/P1 security/high-risk visual disputes, temp `FF` for pure pixel/motion disputes; P2-only closes with final-state gate output, no R2/R3): `[TBD: e.g., core logic, perf merges, state/concurrency, API contracts, full UI flows, routine auth]`
+- **L3** (major design `PF` -> `PFP` only on substantive disagreement; code `PPF` when `P`-authored or `FPF` when `F`-authored; closing `F` pass closes on P2-only with final-state evidence): `[TBD: e.g., schema migrations, core permission/sandbox/crypto security, cross-language protocols, L3 UI/engine refactors]`
 ```

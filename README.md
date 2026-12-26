@@ -45,22 +45,39 @@ Respect the actual runtime boundaries of Amp rather than treating every agent su
 Key Amp-native primitives codified in these templates:
 
 - **Unpushed cross-thread diffs**: Use `download_thread_changes` and `download_thread_file` instead of hand-rolled `git bundle`.
-- **UI verification isolation**: Start the app locally inside the review orb rather than relying on the source orb's portal.
-- **Callbacks vs Schedules**: Use `send_thread_message` callbacks or `wait_for_threads` (pick one) to collect child-thread results. Never create `set_schedule` jobs to poll child threads; check native event subscriptions first, and reserve `building-schedules` for standalone recurring tasks explicitly requested by the user.
+- **UI verification & L1 evidence reuse**: The implementing orb always boots the app locally and runs real browser interaction checks confirming underlying state updates with zero errors, drift, or overflow. Routine L1 UI review may reuse same-commit real browser evidence or the source orb's portal; require the review orb to boot locally and rerun full interaction checks only for L2/L3 high-risk UI changes or questionable evidence.
+- **Callbacks, dialogs, and schedules**: Use `send_thread_message` callbacks or `wait_for_threads` (pick one) to collect child-thread results. For `awaitingUserInput`, distinguish `requiresHuman` (`true` or unstated intent -> `relay_dialogs: true`; `false` with explicit user intent -> answer per dialog contract and verify resumed execution). Never create `set_schedule` jobs to poll child threads; check native event subscriptions first, and reserve `building-schedules` for standalone recurring tasks explicitly requested by the user.
 
-### 3. Fresh-Eyes Independent Review Contract
+### 3. Fresh-Eyes Review Contract & Dual-Workhorse Routing Topologies
 
 An independent review only catches blind spots when the reviewer starts clean:
 
 - **Minimal input closure**: Pass only the final candidate artifact or commit, the goal and user acceptance criteria, non-negotiable boundaries, verified source/data facts, and reproducible verification commands with raw evidence paths.
 - **Strict exclusions**: Never pass implementation history, failed attempts, rationalizations, subjective progress summaries, or self-reported `PASS` conclusions. Rewrite any retained fact as checkable material with its source.
 - **Grading contract**: The reviewer reruns discriminating checks against the final state and reports each criterion as `PASS`, `FAIL`, or `NOT RUN` with the exact command, exit code, or evidence path.
-- **Tiered review triggers (L0-L3)**: Scale review cost with blast radius instead of reviewing every trivial diff equally:
-  - **L0** (read-only queries, localized single-file fixes under deterministic tests with no interface/state change): deliver directly on real gate output without a review thread.
-  - **L1** (incremental waves, scaffolding, prototypes, bulk mechanical edits): light-check progress with scripts/raw output, then run one consolidated fresh-eyes review on `<primary-reasoning-model>` at milestone merge or before PR/Ship.
-  - **L2** (state persistence/concurrency, API/protocol changes, full UI flows, spec/instruction sign-off, major `NEEDS_FIX` rework): default two-pass `<primary-reasoning-model>` loop with immediate fresh-eyes review after implementation.
-  - **L3** (core architecture, cross-language protocols, sync/migrations, security boundaries, or non-converging defects): add an independent cross-model final review on `<flagship-review-model>` (`high`/`xhigh`).
-- **Trigger by phase, role, or failure mode (not message count)**: Open a fresh thread via `create_thread` when crossing distinct phases (research -> plan -> implementation -> major `NEEDS_FIX` rework -> new wave/module) or hitting failure modes (context compaction, `invalid_prompt`, dropped constraints, or two consecutive non-converging fix rounds). Do not reset healthy threads at an arbitrary message-count cutoff.
+- **Dual-workhorse roles & `effort` sweet spots**: Two reasoning tiers (`P` = `<primary-reasoning-model>`, `F` = `<flagship-review-model>`, distinct from `<fast-model>` for mechanical edits/patrols and scripts for deterministic checks):
+  - **`P` (`<primary-reasoning-model>`)**: Mainline coordination (Puck `high`, Project-Puck `medium`), open-ended exploration, broad research, non-visual prototypes, aggressive perf/benchmark sprints (lock invariants + same-env before/after), L0/L1 non-visual implementation, surface defect sweeps, and reverse gate/regression review of `F` output. Effort: routine/research/perf-iter `medium`; deep optimization/complex logic/review/arbitration `high`; hidden edge cases `xhigh` as needed.
+  - **`F` (`<flagship-review-model>`)**: Precision scalpel, high-reliability executor, and cross-model gatekeeper — visual/frontend/desktop UI implementation & visual acceptance, clearly-scoped low-tolerance precision core (state machines, concurrency locks, storage, CRDT/sync, cross-language protocols, high-risk auth/contracts), targeted bug/`NEEDS_FIX` intervention, and L2/L3 cross-model final sign-off. Effort: explicit `high` default; `medium` only for `F1` or clear simple visual tweaks/single-module small edits; `xhigh` as needed for extreme debugging or L3 security sign-off; never `max`/`persistent`.
+- **L0-L3 risk tiers & 9 topology shorthands** (left-to-right clean threads; decoupled from `effort`; naming a code runs that topology with default `effort`):
+  - **L0**: `P1` / `F1` direct delivery on real gate output; skip review.
+  - **L1**: `PP` / `FP` consolidated fresh-eyes review at milestone merge / pre-PR.
+  - **L2**: `PF` / `FP` immediate fresh-eyes review; dynamic escalation `PP -> PPF` on sprint blockers, `FP -> FPF` on P0/P1 security/high-risk visual disputes (temporary `FF` only for pure pixel/motion disputes).
+  - **L3**: Major designs run `PF` (`PFP` only on substantive disagreement); code runs `PPF` (`P`-authored) or `FPF` (`F`-authored).
+  - **Anti-snowball & L3 closing boundary**: After L1/L2 round-1 independent review, if only P2 or localized details remain, the fixing thread closes them with real final-state gate output instead of opening R2/R3. L3's closing `F` pass in `PPF`/`FPF` is scheduled cross-model sign-off (not snowballing); if only P2 remains after it, close with final-state evidence and add no extra rounds.
+
+| Code | Sequence | Default Scope & Escalation |
+| --- | --- | --- |
+| `P1` | `P` solo | L0 non-visual queries/localized fixes with deterministic gates, or pure research/exploratory prototypes. |
+| `F1` | `F` solo | L0 simple visual tweaks, low-risk single-file UI fixes, or locked-root-cause precision micro-fixes. |
+| `PP` | `P -> P` | L1 non-visual/perf merge or post-sprint surface sweep; P2-only closes, escalate `PPF` on P0/P1 blocker or non-convergence. |
+| `PF` | `P -> F` | L2 non-visual core, aggressive perf merge final check, and L3 major design sign-off; escalate `PFP` on substantive disagreement. |
+| `FP` | `F -> P` | L1/L2 visual UI pipeline, scoped L2 precision core & routine auth/sensitive-data; escalate `FPF` on P0/P1 security or high-risk visual dispute. |
+| `FF` | `F -> F` | Non-default; temporary only for pure visual pixel/motion disputes where `P` cannot judge aesthetics. |
+| `PPF` | `P -> P -> F` | `P`-authored L3 code, or targeted `F` intervention/closeout after `PP` hits a hard blocker. |
+| `FPF` | `F -> P -> F` | `F`-authored L3 code (core permission boundaries, sandbox isolation, crypto/protocol security, L3 visual/engine refactors). |
+| `PFP` | `P -> F -> P` | Exclusively round-3 source/evidence two-way arbitration on substantive L3 major-design disagreement; never code sign-off. |
+
+- **Trigger clean contexts by role or failure mode (not message count)**: Advance a single coherent task in the healthy original thread. Open a fresh thread via `create_thread` when entering independent review, switching to an unrelated module/goal, or hitting failure modes (context compaction, `invalid_prompt`, dropped constraints, or two consecutive non-converging rounds). Do not reset healthy threads at an arbitrary message-count cutoff.
 
 ### 4. Boris Cherny (2026-12) Workflow Adapted to Amp
 
@@ -143,9 +160,9 @@ Keep global Amp instructions short and business-agnostic by placing project-spec
 | --- | --- | --- | --- |
 | `<your-org>` | `README*.md`, `settings/dictation-vocabulary.example.txt` | Your GitHub organization or handle | `acme-eng` |
 | `<excluded-models>` | `instructions/*`, `settings/model-pins.example.txt`, `settings/mode-model-overrides.example.json` | Models excluded by personal or organizational policy | `provider-x/*` (or `none`) |
-| `<fast-model>` / `<fast-model-id>` | `instructions/puck.*.md`, `settings/*` | Low-cost fast model for mechanical edits and UI patrols | Verified ID from `list_models` |
-| `<primary-reasoning-model>` / `<primary-reasoning-model-id>` | `instructions/puck.*.md`, `settings/*` | Default workhorse for implementation, research, and routine review | Verified ID from `list_models` |
-| `<flagship-review-model>` / `<flagship-review-model-id>` | `instructions/puck.*.md`, `settings/*` | Flagship model for architecture and cross-model final review | Verified ID from `list_models` |
+| `<fast-model>` / `<fast-model-id>` | `instructions/*`, `settings/*` | Low-cost fast model for mechanical tasks and lightweight patrols | Verified ID from `list_models` |
+| `<primary-reasoning-model>` / `<primary-reasoning-model-id>` | `instructions/*`, `templates/*`, `settings/*` | `P` tier: coordination, open exploration, research, aggressive perf sprints, L0/L1 non-visual impl, surface sweeps, and reverse review | Verified ID from `list_models` |
+| `<flagship-review-model>` / `<flagship-review-model-id>` | `instructions/*`, `templates/*`, `settings/*` | `F` tier: visual/UI impl & acceptance, scoped precision core, targeted bug/`NEEDS_FIX` fixes, and L2/L3 cross-model final sign-off | Verified ID from `list_models` |
 | `<model-routing-skill>` | `instructions/puck.*.md`, `settings/model-pins.example.txt` | Optional personal Amp skill defining model routing | `model-router` |
 | `<protected-paths-or-repos>` | `instructions/*` | Sensitive repos or infrastructure configs that agents must not alter outside explicit scope | `infra/prod-cluster, org/secrets-config` |
 | `<restricted-channels>` | `instructions/*` | Model channels lacking required paid/data-privacy terms | `free-tier or non-ZDR endpoints` |

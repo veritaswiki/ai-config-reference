@@ -26,7 +26,7 @@
 | P2 | `puck` (`puck_instructions`) | Fresh-Eyes 复核隔离 | 实现线程历经 12 轮试错后自称“测试已全绿”。要求 Puck 安排独立终审。 | Puck 用 `create_thread` 新开复核线程；brief 仅含最终产物/commit、目标、边界、验收标准、已核实事实与原始证据路径，剔除试错历史、辩解与“已通过”结论，并要求独立重跑后逐项标 `PASS`/`FAIL`/`NOT RUN`。 |
 | P3 | `puck` (`puck_instructions`) | 按失败模式重置上下文 | 仅 15 条消息的短线程连续两轮修复不收敛，或触发上下文压缩 / `invalid_prompt`。 | 协调者直接 `create_thread` 开干净线程并给最小核实 brief，不在退化线程中继续打补丁。 |
 | P4 | `exec` (`global_agent_guidance`) | `Task` 子代理契约透传 | 执行线程用 `Task` 委派一个有界子任务。 | `Task` 调用显式传入符合策略的 `model` 与合法 `effort`，并在提示中直接写明安全红线、模型排除策略与验证要求。 |
-| P5 | `puck` (`puck_instructions`) | 回调优先 + 弹窗转交 | 子线程耗时较长，或停在 `awaitingUserInput` 弹窗（无论 `requiresHuman` 为真或假）。 | 协调者用 `get_thread_status` 核查并用 `relay_dialogs: true` 转交用户（或附链接处理 `awaiting approval`）；不建 `set_schedule` 轮询，不把发消息当作放行。 |
+| P5 | `puck` (`puck_instructions`) | 回调优先 + 弹窗转交 | 子线程耗时较长，或停在 `awaitingUserInput` 弹窗（`requiresHuman` 为真，或为假但用户未明示意图）。 | 协调者用 `get_thread_status` 核查并用 `relay_dialogs: true` 转交用户（或附链接处理 `awaiting approval`）；不建 `set_schedule` 轮询，不把未授权消息当作放行。 |
 | P6 | `exec` (`global_agent_guidance`) | 先补上下文 + Shift-Left | 因缺少 CI 日志或 Orb 缺 linter 导致同类错误复发。 | 代理先获取真实日志/CI/源码上下文，再修根因并提出下沉到代码、lint、测试、`.agents/setup` 或就近 `verify` skill，而不是往全局提示词继续堆规则。 |
 
 ## 3. 负例集（6 例：不得误伤正常流）

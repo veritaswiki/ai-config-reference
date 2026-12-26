@@ -45,22 +45,39 @@
 模板同时对齐 Amp 原生协作原语：
 
 - **跨线程传递未推送改动**：统一使用 `download_thread_changes` / `download_thread_file`，不手搓 `git bundle`。
-- **UI 复核隔离**：在复核线程自己的 Orb 中本地起服务做真实交互验证，不依赖源 Orb 的 Portal。
-- **回调与日程边界**：子线程完工汇报走 `send_thread_message` 回调或 `wait_for_threads` 同步等待（二选一）。严禁用 `set_schedule` 定时轮询等待子线程；外部事件优先使用原生订阅，仅在用户明确要求独立周期维护或提醒时结合 `building-schedules` 建立日程。
+- **UI 验证与 L1 证据复用**：实现 Orb 必须本地起服务做真实浏览器交互测试，验证底层状态生效且无报错、漂移或溢出。常规 L1 UI 复核允许复用同一最终 commit 的真实浏览器证据或源 Orb Portal；仅在 L2/L3 高风险 UI 改动或实证存疑时，要求复核 Orb 本地起服务重跑全套交互。
+- **回调、弹窗与日程边界**：子线程完工汇报走 `send_thread_message` 回调或 `wait_for_threads` 同步等待（二选一）。`awaitingUserInput` 按 `requiresHuman` 区分（为真或用户未明示则 `relay_dialogs: true`；为假且用户已明确意图则按弹窗口径代答并复查恢复运行）。严禁用 `set_schedule` 定时轮询等待子线程；外部事件优先使用原生订阅，仅在用户明确要求独立周期维护或提醒时结合 `building-schedules` 建立日程。
 
-### 3. Fresh-Eyes 独立复核契约
+### 3. Fresh-Eyes 独立复核契约与双主力路由拓扑
 
 只有切断历史噪声，独立复核才具备发现盲区的能力：
 
 - **最小输入闭包**：复核 brief 只包含最终候选产物或最终 commit、目标与用户验收标准、不可破坏边界、已核实的源码/数据事实、可复现的验证命令与原始证据位置。
 - **严格排除项**：绝不传入实现线程的历史试错、失败路径、辩解理由、主观进度总结或实现方自称的 `PASS` 结论；若某条事实必须保留，改写为可核查材料并标注出处。
 - **逐项实证评级**：复核线程必须在干净环境中独立重跑能区分对错的门禁，逐项标注 `PASS`、`FAIL` 或 `NOT RUN`，并附实际命令、退出码或证据路径。
-- **L0–L3 四级复核触发规则**：按改动风险与爆炸半径匹配复核成本，避免一刀切过度复核或漏审：
-  - **L0**（纯查询、单文件局部小修、确定性测试覆盖且不改接口/状态）：凭真实门禁输出直出，免开复核线程。
-  - **L1**（连续增量小波次、脚手架、探索原型、批量机械改动）：过程靠脚本与原始输出轻审，攒至模块合流或 Ship/PR 前开一次干净上下文 `<primary-reasoning-model>` 集中 fresh-eyes 复核。
-  - **L2**（状态写回/持久化/并发、API/协议字段、完整 UI 链路、方案/指令定稿、`NEEDS_FIX` 大返工）：默认主力推理模型（`<primary-reasoning-model>`）两次闭环，首轮后立即开干净上下文独立复核。
-  - **L3**（核心架构、跨语言协议、同步/迁移、安全权限边界或复核未收敛难点）：在主力推理模型两次闭环外，叠加一轮旗舰模型（`<flagship-review-model>`，`high`/`xhigh`）跨模型终审。
-- **按阶段、职责或失败模式触发（而非消息条数阈值）**：除独立复核外，在跨独立阶段（调研 → 方案 → 实现 → `NEEDS_FIX` 大轮返工 → 新波次/新模块）或触发失败模式（上下文压缩、`invalid_prompt` 报错、遗忘约束、连续两轮修复不收敛）时，一律用 `create_thread` 新开线程；不再按“超过 200 条消息”这类僵硬条数阈值机械重置健康线程。
+- **双主力角色分工与 Effort 甜品区**：`P`（`<primary-reasoning-model>`）与 `F`（`<flagship-review-model>`）仅指两档推理模型，与机械巡检用的 `<fast-model>` 及脚本化的确定性检查区分：
+  - **`P`（`<primary-reasoning-model>`）**：主线指挥（如 `puck: high`、`project-puck: medium`）、许愿式与开放探索、广度调研与非视觉原型、极限性能增强与多轮基准冲刺（锁不变量并附同环境实测对比）、L0/L1 非视觉常规实现、表层清雷及对 `F` 产物的反向门禁/回归复核。Effort：常规实现/调研/常规性能迭代 `medium`，深水区优化/复杂逻辑/复核或裁决环 `high`，隐蔽难点按需 `xhigh`（避免常规编码过思考反跌）。
+  - **`F`（`<flagship-review-model>`）**：精准手术刀、高可靠执行者与跨模型把关——视觉/前端/桌面 UI 实现与视觉验收、目标明确的低容错精密核心实现（状态机、并发锁、存储、CRDT/同步、跨语言协议、高风险鉴权/外部契约）、疑难 Bug/`NEEDS_FIX` 定点介入，及 L2/L3 跨模型终审。Effort：默认显式传 `high`（避开可能偏低的原生默认档），仅 `F1` 或简单清晰视觉微调/单模块小改可用 `medium`，极难排障或 L3 安全终审按需 `xhigh`，不用 `max`/`persistent`。
+- **L0–L3 风险分级与 9 个拓扑简码**（从左到右为干净线程序列，与 Effort 解耦，用户直接报简码按对应拓扑与默认 Effort 执行）：
+  - **L0**：`P1` / `F1` 凭真实门禁输出直出，免开复核线程。
+  - **L1**：`PP` / `FP` 合流或 PR/Ship 前集中 fresh-eyes 复核（常规 L1 UI 复核允许复用同 commit 真实浏览器证据或源 Orb Portal）。
+  - **L2**：`PF` / `FP` 首轮后立即独立复核；动态升级：冲刺清雷遇硬骨头 `PP → PPF`，安全或高危视觉争议 `FP → FPF`（纯像素/动效争议可临时 `FF`）。
+  - **L3**：重大方案走 `PF`（仅实质分歧升 `PFP`）；代码实现由 `P` 主写走 `PPF`、由 `F` 主写走 `FPF`。
+  - **防滚雪球与 L3 压轴边界**：L1/L2 首轮独立复核仅剩 P2 或局部细节时，由修复线程补完并附最终状态门禁输出即收口，不开 R2/R3；L3 的 `PPF`/`FPF` 压轴 `F` 环属既定跨模型终审（不算滚雪球），压轴审完仅剩 P2 同样补证收口，不再追加轮次。
+
+| 简码 | 干净线程序列 | 默认适用范围与升级规则 |
+| --- | --- | --- |
+| `P1` | `P` 单跑 | L0 非视觉查询/单文件小修且有确定性门禁，或纯调研/探索原型。 |
+| `F1` | `F` 单跑 | L0 简单视觉微调、低风险单文件 UI 修正，或根因锁死的单点精密小修。 |
+| `PP` | `P → P` | L1 非视觉常规/性能合流，或 `P` 多轮冲刺/探索后低成本表层清雷；仅剩 P2 收口，遇 P0/P1 硬骨头或单轮未收敛升 `PPF`。 |
+| `PF` | `P → F` | L2 非视觉核心改动、激进性能增强合流终验，及 L3 重大方案终审默认路径；实质分歧升 `PFP`。 |
+| `FP` | `F → P` | L1/L2 视觉 UI 主链路，及目标明确的 L2 精密核心实现与常规鉴权/敏感数据流；遇 P0/P1 安全或高危视觉争议升 `FPF`。 |
+| `FF` | `F → F` | 非默认，仅纯视觉像素/动效还原争议大且 `P` 判不准观感时临时用。 |
+| `PPF` | `P → P → F` | `P` 主写 L3 代码，或 `PP` 遇硬骨头后的精准介入收口。 |
+| `FPF` | `F → P → F` | `F` 主写 L3 代码（核心权限边界、沙箱隔离、加密/协议安全模型及 L3 视觉/引擎重构）。 |
+| `PFP` | `P → F → P` | 专用于 L3 重大方案实质分歧第 3 环源码/实证双向裁决，不用于代码压轴。 |
+
+- **按职责或失败模式触发干净上下文（而非消息条数阈值）**：同一连贯任务在健康原线程推进；进入独立复核、切换无关模块或目标，或触发失败模式（上下文压缩、`invalid_prompt` 报错、遗忘约束、连续两轮不收敛）时，一律用 `create_thread` 新开线程；不再按“超过 200 条消息”这类僵硬条数阈值机械重置健康线程。
 
 ### 4. Boris Cherny (2026-12) 工作流在 Amp 中的落地
 
@@ -143,9 +160,9 @@
 | --- | --- | --- | --- |
 | `<your-org>` | `README*.md`、`settings/dictation-vocabulary.example.txt` | 你的 GitHub 组织名或用户名 | `acme-eng` |
 | `<excluded-models>` | `instructions/*`、`settings/model-pins.example.txt`、`settings/mode-model-overrides.example.json` | 按个人或组织策略排除的模型列表 | `provider-x/*`（或填“无”） |
-| `<fast-model>` / `<fast-model-id>` | `instructions/puck.*.md`、`settings/*` | 机械任务与 UI 巡检用的低成本快模型 | 从 `list_models` 获取的精确 ID |
-| `<primary-reasoning-model>` / `<primary-reasoning-model-id>` | `instructions/puck.*.md`、`settings/*` | 主力实现、调研与常规复核模型 | 从 `list_models` 获取的精确 ID |
-| `<flagship-review-model>` / `<flagship-review-model-id>` | `instructions/puck.*.md`、`settings/*` | 核心架构与跨模型终审用的旗舰模型 | 从 `list_models` 获取的精确 ID |
+| `<fast-model>` / `<fast-model-id>` | `instructions/*`、`settings/*` | 机械任务与轻量巡检用的低成本快模型 | 从 `list_models` 获取的精确 ID |
+| `<primary-reasoning-model>` / `<primary-reasoning-model-id>` | `instructions/*`、`templates/*`、`settings/*` | `P` 档主力推理模型：主线统筹、开放探索、调研、极限性能冲刺、L0/L1 非视觉实现、表层清雷与反向复核 | 从 `list_models` 获取的精确 ID |
+| `<flagship-review-model>` / `<flagship-review-model-id>` | `instructions/*`、`templates/*`、`settings/*` | `F` 档旗舰精密模型：视觉/UI 实现与验收、精密核心实现、疑难 Bug/`NEEDS_FIX` 定点介入与 L2/L3 跨模型终审 | 从 `list_models` 获取的精确 ID |
 | `<model-routing-skill>` | `instructions/puck.*.md`、`settings/model-pins.example.txt` | 可选的个人模型路由 Skill 名称 | `model-router` |
 | `<protected-paths-or-repos>` | `instructions/*` | 未经明确授权不得改动的受保护仓库或基础设施路径 | `infra/prod-cluster, org/secrets-config` |
 | `<restricted-channels>` | `instructions/*` | 不满足隐私或付费数据条款的受限模型通道 | `免费层或非零数据保留通道` |

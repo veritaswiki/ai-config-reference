@@ -22,6 +22,7 @@
 - **Protected paths & branches**: `[TBD: files/branches requiring explicit owner approval]`
 - **Automated security gates**: `[TBD: secret scan, privacy gate, SAST/lint command]`
 
-## 5. L3 Escalation & Incident Response
-- **Mandatory L3 review triggers**: `[TBD: auth, crypto, sandbox, migration, or release paths]`
+## 5. Security Review Tiers (L2/L3) & Incident Response
+- **L2 security-adjacent routing (by author path)**: Flagship-authored routine auth, sensitive-data flows, or strict external contracts run `FP` (escalate `FP -> FPF` on P0/P1 security disputes); Primary-authored non-visual security-adjacent changes run `PF` (or `PP` sprint sweep escalating `PP -> PPF` on P0/P1 blockers).
+- **Mandatory L3 review triggers**: `[TBD: core permission boundaries, sandbox isolation, crypto/protocol security models, migrations, or release paths]` — Flagship-authored (`F`) code runs `FPF`; Primary-authored (`P`) code runs `PPF`; major security designs run `PF` (escalate to `PFP` only on substantive disagreement).
 - **Incident / rollback path**: `[TBD: contact, key rotation command, or rollback procedure]`
